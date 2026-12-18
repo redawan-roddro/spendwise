@@ -1,0 +1,22 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>{{ title }} — Personal Finance Intelligence</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <h1>spendwise</h1>
+  <p>Personal finance intelligence platform — scaffold running.</p>
+  <canvas id="demoChart" width="400" height="160"></canvas>
+  <script>
+    new Chart(document.getElementById("demoChart"), {
+      type: "bar",
+      data: {
+        labels: ["Jan", "Feb", "Mar"],
+        datasets: [{ label: "Sample spend", data: [120, 90, 150] }]
+      }
+    });
+  </script>
+</body>
+</html>
