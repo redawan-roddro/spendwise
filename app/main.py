@@ -1,9 +1,11 @@
-from pathlib import Path
+﻿from pathlib import Path
 
 from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
+
+from app.api.transactions import router as transactions_router
 
 BASE_DIR = Path(__file__).resolve().parent
 templates = Jinja2Templates(directory=str(BASE_DIR / "web" / "templates"))
@@ -16,9 +18,13 @@ app.mount(
     name="static",
 )
 
+app.include_router(transactions_router)
+
+
 @app.get("/health", tags=["system"])
 def health() -> dict:
     return {"status": "ok", "service": "spendwise", "version": "0.1.0"}
+
 
 @app.get("/", response_class=HTMLResponse, tags=["web"])
 def index(request: Request):
