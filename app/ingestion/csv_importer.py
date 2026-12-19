@@ -6,6 +6,7 @@ from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
 from app.db import get_connection, init_db
+from app.ml.categorizer import categorize_description
 
 SUPPORTED_DATE_FORMATS = (
     "%Y-%m-%d",
@@ -100,6 +101,7 @@ def import_csv(csv_path: Path | str, db_path: Path | str | None = None) -> dict:
                         if not description:
                             raise ValueError("Empty description")
 
+                        category = categorize_description(description, amount_cents)
                         dedupe_hash = compute_dedupe_hash(
                             date_iso, description, amount_cents, currency
                         )
@@ -107,14 +109,15 @@ def import_csv(csv_path: Path | str, db_path: Path | str | None = None) -> dict:
                         cur = conn.execute(
                             """
                             INSERT OR IGNORE INTO transactions
-                                (date, description, amount_cents, currency, source_file, dedupe_hash)
-                            VALUES (?, ?, ?, ?, ?, ?)
+                                (date, description, amount_cents, currency, category, source_file, dedupe_hash)
+                            VALUES (?, ?, ?, ?, ?, ?, ?)
                             """,
                             (
                                 date_iso,
                                 description,
                                 amount_cents,
                                 currency,
+                                category,
                                 path.name,
                                 dedupe_hash,
                             ),
