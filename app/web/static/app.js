@@ -9,7 +9,23 @@
 
   renderMonthlyChart(summary.monthly);
   renderCategoryChart(summary.by_category);
+  await loadForecast();
   await loadTransactions();
+}
+
+async function loadForecast() {
+  const res = await fetch("/api/forecast?horizon=3");
+  const data = await res.json();
+
+  const info = document.getElementById("forecast-info");
+  const ev = data.evaluation || {};
+  if (ev.chosen_model && ev.chosen_model !== "none") {
+    info.textContent = `Model: ${ev.chosen_model} | Baseline MAE: ${formatCents(ev.baseline_mae_cents ?? 0)} | Model MAE: ${formatCents(ev.model_mae_cents ?? 0)}`;
+  } else {
+    info.textContent = "Not enough monthly data yet for evaluation.";
+  }
+
+  renderForecastChart(data.historical || [], data.forecast || []);
 }
 
 async function loadTransactions() {
@@ -64,6 +80,31 @@ function renderCategoryChart(byCategory) {
     data: {
       labels: byCategory.map(c => c.category),
       datasets: [{ data: byCategory.map(c => c.spend_cents / 100) }]
+    },
+    options: { responsive: true }
+  });
+}
+
+let forecastChart = null;
+function renderForecastChart(historical, forecast) {
+  const ctx = document.getElementById("forecastChart");
+  if (forecastChart) forecastChart.destroy();
+
+  const histLabels = historical.map(m => m.month);
+  const fcLabels = forecast.map(m => m.month);
+  const labels = [...histLabels, ...fcLabels];
+
+  const histData = [...historical.map(m => m.spend_cents / 100), ...fcLabels.map(() => null)];
+  const fcData = [...histLabels.map(() => null), ...forecast.map(m => m.spend_cents / 100)];
+
+  forecastChart = new Chart(ctx, {
+    type: "line",
+    data: {
+      labels,
+      datasets: [
+        { label: "Historical spend", data: histData, borderColor: "#38bdf8", tension: 0.2 },
+        { label: "Forecast", data: fcData, borderColor: "#fbbf24", borderDash: [6, 4], tension: 0.2 }
+      ]
     },
     options: { responsive: true }
   });
