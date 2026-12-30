@@ -10,6 +10,7 @@
   renderMonthlyChart(summary.monthly);
   renderCategoryChart(summary.by_category);
   await loadForecast();
+  await loadAnomalies();
   await loadTransactions();
 }
 
@@ -26,6 +27,31 @@ async function loadForecast() {
   }
 
   renderForecastChart(data.historical || [], data.forecast || []);
+}
+
+async function loadAnomalies() {
+  const res = await fetch("/api/anomalies");
+  const data = await res.json();
+
+  const info = document.getElementById("anomalies-info");
+  const list = document.getElementById("anomalies-list");
+  list.innerHTML = "";
+
+  if (!data.count) {
+    info.textContent = "No anomalies detected.";
+    return;
+  }
+
+  info.textContent = `${data.count} potential anomaly(ies) detected`;
+  for (const item of data.anomalies) {
+    const li = document.createElement("li");
+    li.style.marginBottom = "6px";
+    li.innerHTML = `
+      <strong>${escapeHtml(item.type)}</strong> — ${item.date} — ${escapeHtml(item.description)}
+      (${formatCents(item.amount_cents)}) <span style="color:#94a3b8">${escapeHtml(item.reason)}</span>
+    `;
+    list.appendChild(li);
+  }
 }
 
 async function loadTransactions() {

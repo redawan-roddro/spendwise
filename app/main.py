@@ -5,6 +5,7 @@ from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
+from app.api.anomalies import router as anomalies_router
 from app.api.forecast import router as forecast_router
 from app.api.summary import router as summary_router
 from app.api.transactions import router as transactions_router
@@ -23,6 +24,7 @@ app.mount(
 app.include_router(transactions_router)
 app.include_router(summary_router)
 app.include_router(forecast_router)
+app.include_router(anomalies_router)
 
 
 @app.get("/health", tags=["system"])
